@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#7B2FF7">
+  <title>Mutaba'ah Yaumiyah Santri</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Hiasan Geometris Halus -->
+  <div class="islamic-pattern-bg" aria-hidden="true"></div>
+
+  <!-- Banner Status Offline / Sinkronisasi -->
+  <div id="offline-banner" class="banner-info hidden" role="status">
+    <span id="offline-text">Mode Offline: Data tersimpan di HP dan akan dikirim otomatis saat sinyal kembali.</span>
+  </div>
+
+  <!-- Banner Pengingat Harian -->
+  <div id="reminder-banner" class="banner-reminder hidden">
+    <span>Jangan lupa lengkapi catatan ibadah hari ini sebelum istirahat!</span>
+    <button type="button" class="btn-small btn-light" onclick="tutupBannerPengingat()">Tutup</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HALAMAN 1: LOGIN & PERSETUJUAN PILOT                                  -->
+  <!-- ===================================================================== -->
+  <main id="view-login" class="container login-wrapper">
+    <div class="card login-card">
+      <div class="brand-header">
+        <div id="login-logo-box" class="logo-box"></div>
+        <h1 class="app-title">Mutaba'ah Yaumiyah</h1>
+        <p class="app-subtitle">Pemantauan Ibadah Harian Santri</p>
+      </div>
+
+      <!-- Pernyataan Etika Data -->
+      <div class="ethics-box">
+        <strong>Prinsip Pendampingan Positif:</strong>
+        <p>Catatan ibadah ini disusun untuk menumbuhkan semangat <em>istiqamah</em> dan pembinaan yang lembut—bukan untuk menghukum atau membandingkan keburukan.</p>
+      </div>
+
+      <form id="form-login" autocomplete="off">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="Contoh: s001, o001, m01" required autocapitalize="none">
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" placeholder="Masukkan password" required>
+            <button type="button" id="btn-toggle-pass" class="btn-eye" aria-label="Tampilkan password">Lihat</button>
+          </div>
+        </div>
+
+        <div id="login-error" class="alert-box hidden" role="alert"></div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <button type="button" id="btn-lite-login" class="btn-text" onclick="toggleLiteMode()">Mode Ringan: Mati</button>
+        <p class="pilot-note">Program Uji Coba Terbatas (3–5 Hari) • Sesuai Persetujuan Orang Tua (Lampiran 7-1B)</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- LAYAR WAJIB: PERSETUJUAN PILOT (LAMPIRAN 7-1B) & GANTI PASSWORD       -->
+  <!-- ===================================================================== -->
+  <section id="view-onboarding" class="container login-wrapper hidden">
+    <!-- Langkah A: Persetujuan Pilot -->
+    <div id="card-consent" class="card login-card hidden">
+      <div class="badge-pill badge-purple">Persetujuan Partisipasi Pilot (Lampiran 7-1B)</div>
+      <h2 class="section-title">Assalamu'alaikum, <span class="user-nama-display"></span></h2>
+      <div class="consent-text">
+        <p>Sebelum memulai penggunaan aplikasi <strong>Mutaba'ah Yaumiyah</strong> dalam masa uji coba terbatas (3–5 hari), mohon konfirmasi hal berikut:</p>
+        <ul>
+          <li>Partisipasi bersifat <strong>sukarela</strong> dan telah diketahui/disetujui oleh Orang Tua/Wali (Lampiran 7-1B).</li>
+          <li>Data ibadah hanya dapat diakses oleh santri yang bersangkutan, orang tua/wali masing-masing, musyrif/ah pembina, dan admin sekolah.</li>
+          <li>Aplikasi ini digunakan sebagai sarana pembinaan positif dan refleksi diri.</li>
+        </ul>
+      </div>
+      <button type="button" id="btn-setuju-pilot" class="btn btn-primary btn-block">
+        Saya Mengerti &amp; Setuju Melanjutkan
+      </button>
+    </div>
+
+    <!-- Langkah B: Wajib Ganti Password Pertama Kali -->
+    <div id="card-force-password" class="card login-card hidden">
+      <div class="badge-pill badge-yellow">Keamanan Akun</div>
+      <h2 class="section-title">Buat Password Baru</h2>
+      <p class="muted-text">Demi keamanan data ibadah Anda, silakan ganti password awal dari kartu akun dengan password pribadi Anda sendiri (minimal 6 karakter).</p>
+      <form id="form-force-password">
+        <div class="form-group">
+          <label for="fp-lama">Password Awal (dari Kartu Akun)</label>
+          <input type="password" id="fp-lama" required>
+        </div>
+        <div class="form-group">
+          <label for="fp-baru">Password Baru (Minimal 6 karakter)</label>
+          <input type="password" id="fp-baru" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="fp-konfirmasi">Ulangi Password Baru</label>
+          <input type="password" id="fp-konfirmasi" minlength="6" required>
+        </div>
+        <div id="fp-error" class="alert-box hidden"></div>
+        <button type="submit" id="btn-fp-submit" class="btn btn-primary btn-block">Simpan Password Baru</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHELL APLIKASI UTAMA (SETELAH LOGIN)                                  -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden">
+    <!-- Header Utama -->
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <div id="header-logo-box" class="logo-box-sm"></div>
+          <div>
+            <div class="topbar-title" id="header-school-name">Mutaba'ah Yaumiyah</div>
+            <div class="topbar-greeting">Assalamu'alaikum, <strong id="header-user-name">Santri</strong> <span id="header-role-badge" class="role-tag"></span></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-lite-header" class="btn-chip" onclick="toggleLiteMode()" title="Hemat kuota & baterai">Mode Ringan</button>
+          <button type="button" class="btn-chip btn-logout" onclick="doLogout()">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN PERAN 1: SANTRI                                              -->
+    <!-- =================================================================== -->
+    <main id="role-santri" class="container main-content hidden">
+      <!-- Navigasi Tab Santri -->
+      <nav class="tab-bar no-print" aria-label="Menu Santri">
+        <button type="button" class="tab-btn active" data-target="santri-input" onclick="switchTab('role-santri', this)">Isi Harian</button>
+        <button type="button" class="tab-btn" data-target="santri-dashboard" onclick="switchTab('role-santri', this)">Capaianku</button>
+        <button type="button" class="tab-btn" data-target="santri-rekap" onclick="switchTab('role-santri', this)">Rekap Bulanan</button>
+      </nav>
+
+      <!-- TAB 1A: INPUT CEPAT HARIAN -->
+      <section id="santri-input" class="tab-panel active">
+        <div class="card hero-quote">
+          <span class="quote-icon" aria-hidden="true">🌙</span>
+          <p id="santri-pesan-harian">Memuat pesan penyemangat...</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Catatan Ibadah Harian</h2>
+              <p class="muted-text">Pilih tanggal pengisian (hari ini hingga H-2)</p>
+            </div>
+            <div id="santri-status-verif" class="status-badge status-belum">Belum Diisi</div>
+          </div>
+
+          <!-- Pemilih Tanggal Cepat (Hari Ini, Kemarin, H-2) -->
+          <div id="santri-date-pills" class="date-pill-group"></div>
+
+          <!-- Daftar Indikator Dikelompokkan -->
+          <div id="santri-indikator-container" class="indikator-groups">
+            <p class="loading-text">Memuat daftar ibadah...</p>
+          </div>
+
+          <div class="sticky-save-bar">
+            <div class="live-score-preview">
+              Terpilih: <strong id="santri-live-poin">0</strong> poin
+            </div>
+            <button type="button" id="btn-simpan-mutabaah" class="btn btn-primary btn-lg" onclick="simpanMutabaahSantri()">
+              Simpan Catatan
+            </button>
+          </div>
+          <div id="santri-save-feedback" class="feedback-toast hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 1B: DASHBOARD CAPAIAN SANTRI -->
+      <section id="santri-dashboard" class="tab-panel hidden">
+        <div class="grid-2">
+          <!-- Progress Ring Hari Ini -->
+          <div class="card center-card">
+            <h3 class="card-title">Progres Hari Ini</h3>
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" width="130" height="130" viewBox="0 0 130 130">
+                <circle class="ring-bg" cx="65" cy="65" r="54"></circle>
+                <circle id="santri-ring-circle" class="ring-fill" cx="65" cy="65" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+              </svg>
+              <div class="ring-text">
+                <span id="santri-ring-persen">0%</span>
+                <small id="santri-ring-poin">0/0 poin</small>
+              </div>
+            </div>
+            <p id="santri-motivasi-ring" class="muted-text mt-1">Yuk lengkapi amalanmu hari ini!</p>
+          </div>
+
+          <!-- Total Poin, Streak & Lencana -->
+          <div class="card">
+            <h3 class="card-title">Pencapaian &amp; Lencana</h3>
+            <div class="stat-row">
+              <div class="stat-box">
+                <span class="stat-val" id="santri-total-poin">0</span>
+                <span class="stat-lbl">Total Poin</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="santri-streak">0 Hari</span>
+                <span class="stat-lbl">Istiqamah (Streak)</span>
+              </div>
+            </div>
+            <div id="santri-badges" class="badge-collection"></div>
+          </div>
+        </div>
+
+        <!-- Grafik Tren 7 / 30 Hari -->
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-title">Grafik Konsistensi Ibadah</h3>
+            <div class="btn-group-sm">
+              <button type="button" class="btn-chip active" id="btn-tren-7" onclick="renderTrenSantri(7)">7 Hari</button>
+              <button type="button" class="btn-chip" id="btn-tren-30" onclick="renderTrenSantri(30)">30 Hari</button>
+            </div>
+          </div>
+          <div id="santri-chart-container" class="bar-chart-area"></div>
+        </div>
+
+        <!-- Bintang Pekan Ini (Peringkat Positif Kelas) -->
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h3 class="card-title">Bintang Pekan Ini</h3>
+              <p class="muted-text" id="santri-peringkat-saya">Memuat posisi kelas...</p>
+            </div>
+            <span class="badge-pill badge-yellow">Apresiasi Kelas</span>
+          </div>
+          <div id="santri-top10-list" class="rank-list"></div>
+          <p class="ethics-mini">Setiap amal kebaikan bernilai di sisi Allah. Terus berlomba dalam kebaikan (Fastabiqul Khairat)!</p>
+        </div>
+
+        <!-- Catatan Pembina / Musyrif -->
+        <div class="card">
+          <h3 class="card-title">Pesan &amp; Apresiasi Musyrif/ah</h3>
+          <div id="santri-catatan-list" class="notes-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 1C: REKAP BULANAN & CETAK -->
+      <section id="santri-rekap" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header-flex no-print">
+            <div>
+              <h3 class="card-title">Rekap Mutaba'ah Bulanan</h3>
+              <p class="muted-text">Laporan refleksi ibadah bulanan santri</p>
+            </div>
+            <div class="flex-gap">
+              <input type="month" id="santri-bulan-input" onchange="loadRekapSantri()">
+              <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / PDF</button>
+            </div>
+          </div>
+          <div id="santri-rekap-content" class="rekap-print-area"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN PERAN 2: ORANG TUA (BACA SAJA + PANDUAN BERGAMBAR)          -->
+    <!-- =================================================================== -->
+    <main id="role-ortu" class="container main-content hidden">
+      <nav class="tab-bar no-print" aria-label="Menu Orang Tua">
+        <button type="button" class="tab-btn active" data-target="ortu-dashboard" onclick="switchTab('role-ortu', this)">Pantauan Ananda</button>
+        <button type="button" class="tab-btn" data-target="ortu-panduan" onclick="switchTab('role-ortu', this)">Panduan Orang Tua</button>
+        <button type="button" class="tab-btn" data-target="ortu-rekap" onclick="switchTab('role-ortu', this)">Rekap Bulanan</button>
+      </nav>
+
+      <!-- TAB 2A: DASHBOARD ANANDA -->
+      <section id="ortu-dashboard" class="tab-panel active">
+        <div class="card anak-banner">
+          <div>
+            <span class="badge-pill badge-yellow">Profil Ananda</span>
+            <h2 id="ortu-nama-anak" class="mt-1">Memuat...</h2>
+            <p class="muted-text">Kelas <strong id="ortu-kelas-anak">-</strong> • Pembina: <strong id="ortu-musyrif-anak">-</strong></p>
+          </div>
+          <div class="status-box-right">
+            <span class="muted-text">Status Hari Ini</span>
+            <div id="ortu-status-hari-ini" class="status-badge status-belum">-</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card stat-card">
+            <span class="stat-lbl">Kelengkapan Hari Ini</span>
+            <span class="stat-val text-purple" id="ortu-persen-hari">0%</span>
+            <small id="ortu-poin-hari">0 poin</small>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-lbl">Konsistensi (Streak)</span>
+            <span class="stat-val text-purple" id="ortu-streak">0 Hari</span>
+            <small>Berturut-turut mengisi</small>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-lbl">Apresiasi Posisi Kelas</span>
+            <span class="stat-val text-purple" id="ortu-peringkat">-</span>
+            <small id="ortu-total-poin">Total 0 poin</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Tren Ibadah 7 Hari Terakhir</h3>
+          <div id="ortu-chart-7" class="bar-chart-area"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Catatan Pembinaan dari Musyrif/ah</h3>
+          <div id="ortu-catatan-list" class="notes-list"></div>
+        </div>
+
+        <div class="ethics-box">
+          <strong>Catatan Pendampingan Orang Tua:</strong>
+          <p>Gunakan data ini sebagai bahan obrolan hangat dan apresiasi di rumah. Hindari memarahi atau membandingkan ananda dengan teman sekelasnya.</p>
+        </div>
+      </section>
+
+      <!-- TAB 2B: PANDUAN BERGAMBAR ORANG TUA (CAROUSEL 4 SLIDE) -->
+      <section id="ortu-panduan" class="tab-panel hidden">
+        <div class="card panduan-card">
+          <div class="card-header-flex">
+            <h3 class="card-title">Panduan Singkat Orang Tua</h3>
+            <span id="slide-indicator" class="badge-pill badge-purple">1 / 4</span>
+          </div>
+
+          <div id="panduan-slide-box" class="slide-content"></div>
+
+          <div class="slide-controls">
+            <button type="button" class="btn btn-secondary" onclick="gantiSlidePanduan(-1)">Sebelumnya</button>
+            <button type="button" class="btn btn-primary" onclick="gantiSlidePanduan(1)">Berikutnya</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2C: REKAP BULANAN ANANDA -->
+      <section id="ortu-rekap" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header-flex no-print">
+            <h3 class="card-title">Laporan Bulanan Ananda</h3>
+            <div class="flex-gap">
+              <input type="month" id="ortu-bulan-input" onchange="loadRekapOrtu()">
+              <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / PDF</button>
+            </div>
+          </div>
+          <div id="ortu-rekap-content" class="rekap-print-area"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN PERAN 3: MUSYRIF / MUSYRIFAH                                 -->
+    <!-- =================================================================== -->
+    <main id="role-musyrif" class="container main-content hidden">
+      <nav class="tab-bar no-print" aria-label="Menu Musyrif">
+        <button type="button" class="tab-btn active" data-target="musyrif-binaan" onclick="switchTab('role-musyrif', this)">Binaan &amp; Verifikasi</button>
+        <button type="button" class="tab-btn" data-target="musyrif-rekap" onclick="switchTab('role-musyrif', this)">Rekap &amp; Peringkat</button>
+      </nav>
+
+      <!-- TAB 3A: DAFTAR BINAAN & ANTREAN VERIFIKASI -->
+      <section id="musyrif-binaan" class="tab-panel active">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Santri Binaan Anda</h2>
+              <p class="muted-text">Pantau kelengkapan harian dan berikan verifikasi pembinaan</p>
+            </div>
+            <div class="flex-gap">
+              <label for="musyrif-tgl-cek" class="sr-only">Tanggal</label>
+              <input type="date" id="musyrif-tgl-cek" onchange="loadBinaanMusyrif()">
+            </div>
+          </div>
+
+          <!-- Aksi Verifikasi Massal -->
+          <div class="bulk-bar">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="musyrif-check-all" onchange="toggleSelectAllBinaan(this.checked)">
+              <span>Pilih Semua yang Sudah Mengisi</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" onclick="verifikasiMassal()">
+              Verifikasi Terpilih
+            </button>
+          </div>
+
+          <div id="musyrif-binaan-list" class="binaan-list">
+            <p class="loading-text">Memuat data binaan...</p>
+          </div>
+        </div>
+
+        <!-- Modal / Panel Detail & Catatan Santri -->
+        <div id="musyrif-detail-panel" class="card hidden">
+          <div class="card-header-flex">
+            <h3 class="card-title" id="detail-santri-nama">Detail Ibadah Santri</h3>
+            <button type="button" class="btn-chip" onclick="tutupDetailSantri()">Tutup</button>
+          </div>
+          <div id="detail-santri-indikator" class="detail-checklist"></div>
+
+          <div class="verif-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="verifikasiSatu('Terverifikasi')">Tandai Terverifikasi</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="verifikasiSatu('Perlu Cek')">Tandai Perlu Cek</button>
+          </div>
+
+          <hr class="divider">
+          <h4>Kirim Catatan Pembinaan (Tampil di Dashboard Santri &amp; Orang Tua)</h4>
+          <div class="form-group mt-1">
+            <textarea id="musyrif-catatan-input" rows="3" maxlength="500" placeholder="Tulis pesan penyemangat atau arahan lembut (maksimal 500 karakter)..."></textarea>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="kirimCatatanSantri()">Kirim Catatan Pembinaan</button>
+        </div>
+      </section>
+
+      <!-- TAB 3B: REKAP & PERINGKAT BINAAN -->
+      <section id="musyrif-rekap" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header-flex no-print">
+            <h3 class="card-title">Rekap Bulanan Santri Binaan</h3>
+            <div class="flex-gap">
+              <input type="month" id="musyrif-bulan-input" onchange="loadRekapBinaan()">
+              <button type="button" class="btn btn-secondary" onclick="unduhCsvBinaan()">Unduh CSV</button>
+              <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak</button>
+            </div>
+          </div>
+          <div id="musyrif-rekap-table" class="table-responsive"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN PERAN 4: ADMIN SEKOLAH                                       -->
+    <!-- =================================================================== -->
+    <main id="role-admin" class="container main-content hidden">
+      <nav class="tab-bar no-print" aria-label="Menu Admin">
+        <button type="button" class="tab-btn active" data-target="admin-ringkasan" onclick="switchTab('role-admin', this)">Ringkasan</button>
+        <button type="button" class="tab-btn" data-target="admin-indikator" onclick="switchTab('role-admin', this)">Indikator</button>
+        <button type="button" class="tab-btn" data-target="admin-akun" onclick="switchTab('role-admin', this)">Akun</button>
+        <button type="button" class="tab-btn" data-target="admin-pengaturan" onclick="switchTab('role-admin', this)">Pengaturan &amp; Log</button>
+      </nav>
+
+      <!-- TAB 4A: RINGKASAN SEKOLAH & EKSPOR -->
+      <section id="admin-ringkasan" class="tab-panel active">
+        <div class="grid-3" id="admin-kpi-cards"></div>
+        <div class="card mt-1">
+          <div class="card-header-flex">
+            <div>
+              <h3 class="card-title">Ekspor Rekap Seluruh Santri</h3>
+              <p class="muted-text">Unduh laporan partisipasi &amp; poin bulanan format CSV</p>
+            </div>
+            <div class="flex-gap">
+              <input type="month" id="admin-bulan-ekspor">
+              <button type="button" class="btn btn-primary" onclick="eksporCsvSekolah()">Unduh Rekap CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4B: KELOLA INDIKATOR IBADAH -->
+      <section id="admin-indikator" class="tab-panel hidden">
+        <div class="card">
+          <h3 class="card-title">Tambah Indikator Ibadah Baru</h3>
+          <div class="grid-3 mt-1">
+            <div class="form-group">
+              <label>Kelompok</label>
+              <select id="adm-ind-kelompok">
+                <option value="Wajib">Wajib</option>
+                <option value="Sunnah">Sunnah</option>
+                <option value="Akhlak">Akhlak</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nama Ibadah</label>
+              <input type="text" id="adm-ind-nama" placeholder="Contoh: Sholat Witir">
+            </div>
+            <div class="form-group">
+              <label>Poin</label>
+              <input type="number" id="adm-ind-poin" value="5" min="1" max="50">
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="tambahIndikatorAdmin()">Tambah Indikator</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Daftar Indikator Ibadah</h3>
+          <div id="admin-indikator-list" class="table-responsive"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4C: KELOLA AKUN & RESET PASSWORD -->
+      <section id="admin-akun" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-title">Daftar Akun Pengguna</h3>
+            <input type="text" id="admin-cari-akun" placeholder="Cari nama atau username..." onkeyup="filterTabelAkun()">
+          </div>
+          <div id="admin-reset-result" class="alert-success hidden"></div>
+          <div id="admin-akun-list" class="table-responsive mt-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4D: PENGATURAN PILOT, PESAN & LOG KEAMANAN -->
+      <section id="admin-pengaturan" class="tab-panel hidden">
+        <div class="card">
+          <h3 class="card-title">Pengaturan Program Pilot</h3>
+          <form id="form-admin-pengaturan" class="grid-2 mt-1">
+            <div class="form-group">
+              <label>Nama Sekolah</label>
+              <input type="text" id="set-nama_sekolah">
+            </div>
+            <div class="form-group">
+              <label>Pembina / Guru PAI</label>
+              <input type="text" id="set-pembina_pai">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Mulai Pilot</label>
+              <input type="date" id="set-pilot_mulai">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Selesai Pilot</label>
+              <input type="date" id="set-pilot_selesai">
+            </div>
+            <div class="form-group">
+              <label>Jam Pengingat Harian</label>
+              <input type="time" id="set-jam_pengingat">
+            </div>
+            <div class="form-group">
+              <label>Hitung Poin Setelah Verifikasi?</label>
+              <select id="set-poin_setelah_verifikasi">
+                <option value="tidak">Tidak (Langsung terhitung saat diisi)</option>
+                <option value="ya">Ya (Hanya setelah diverifikasi musyrif)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Batas Mundur Pengisian (Hari)</label>
+              <input type="number" id="set-batas_hari_mundur" min="0" max="7">
+            </div>
+            <div class="form-group flex-end">
+              <button type="button" class="btn btn-primary" onclick="simpanPengaturanAdmin()">Simpan Pengaturan</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Pesan Penyemangat Harian</h3>
+          <div class="flex-gap mt-1">
+            <input type="text" id="adm-pesan-baru" placeholder="Tulis ayat, hadits sahih, atau motivasi positif...">
+            <button type="button" class="btn btn-primary" onclick="tambahPesanAdmin()">Tambah</button>
+          </div>
+          <div id="admin-pesan-list" class="notes-list mt-1"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Log Aktivitas &amp; Keamanan (100 Terakhir)</h3>
+          <div id="admin-log-list" class="table-responsive mt-1"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
